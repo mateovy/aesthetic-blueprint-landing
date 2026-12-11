@@ -78,7 +78,18 @@ export default {
     },
   },
 
-  proof: '{buyers}+ ya tienen el sistema · {refunds}&nbsp;reembolsos',
+  proof: '{buyers}+ ya tienen el sistema',
+
+  // NY-PRICE-2027: revertir o quitar después del 2027-01-31. Same keys as en.mjs (the build
+  // checks parity). NOT shown on /es/ right now: config.promo.langs is ["en"]. Adding "es" there
+  // (after changing the Spanish product in Hotmart) turns it on here too.
+  promo: {
+    bar: ['Precio de Año Nuevo: {price} (normal {regular})', 'hasta el 31 de enero'],
+    today: 'Precio de Año Nuevo · hasta el 31 de enero',
+    metaUntil: ' hasta el 31 de enero',
+    srRegular: 'Precio normal:',
+    srNow: 'Precio de Año Nuevo:',
+  },
 
   hero: {
     badge: 'Ciencia · Natural · Sin relleno',

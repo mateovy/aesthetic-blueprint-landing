@@ -65,6 +65,19 @@ export function render({ c, config, evidence, refs, critical = '/*@critical*/' }
             <span class="absolute top-2 ${isAfter ? 'right-2 bg-cream text-ink' : 'left-2 bg-ink/85 border border-line'} text-[10px] sm:text-[11px] font-bold uppercase tracking-wider rounded-full px-2.5 py-1">${tag}</span>
           </div>`;
 
+  // ---------------------------------------------------------------- NY-PRICE-2027 (revertir o quitar después del 2027-01-31)
+  // config.promo on for this page: thin strip at the very top, struck-through regular price in
+  // "Everything you get", " until Jan 31" in the meta descriptions. Static text, no countdown.
+  const NY_MARK = '<!-- NY-PRICE-2027: revertir o quitar después del 2027-01-31 -->';
+  const promo = !!(config.promo && config.promo.enabled && config.promo.langs.includes(c.lang));
+  const metaText = (t) => t.replace('{promoUntil}', promo ? c.promo.metaUntil : '');
+  const promoBar = promo
+    ? `${NY_MARK}
+  <div class="border-b border-line bg-panel px-4 py-2 text-center text-xs sm:text-sm text-cream leading-snug">
+    <p><span class="whitespace-nowrap">${c.promo.bar[0]}</span> <span aria-hidden="true">·</span> <span class="whitespace-nowrap">${c.promo.bar[1]}</span></p>
+  </div>`
+    : '';
+
   // ---------------------------------------------------------------- urgency (off by default)
   const urgency = () => {
     const u = config.urgency;
@@ -343,7 +356,7 @@ export function render({ c, config, evidence, refs, critical = '/*@critical*/' }
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <title>${c.meta.title}</title>
-  <meta name="description" content="${c.meta.description}" />
+${promo ? `  ${NY_MARK}\n` : ''}  <meta name="description" content="${metaText(c.meta.description)}" />
   <meta name="theme-color" content="#0A0E1A" />
   <link rel="canonical" href="${c.meta.canonical}" />
   <link rel="alternate" hreflang="en" href="https://aesthetic-engineer.com/" />
@@ -354,7 +367,7 @@ export function render({ c, config, evidence, refs, critical = '/*@critical*/' }
   <meta property="og:locale" content="${c.meta.ogLocale}" />
   <meta property="og:locale:alternate" content="${c.meta.ogLocaleAlt}" />
   <meta property="og:title" content="${c.meta.ogTitle}" />
-  <meta property="og:description" content="${c.meta.ogDescription}" />
+${promo ? `  ${NY_MARK}\n` : ''}  <meta property="og:description" content="${metaText(c.meta.ogDescription)}" />
   <meta property="og:image" content="${c.meta.ogImage}" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
@@ -397,7 +410,7 @@ ${CSS}
 <body class="bg-ink text-cream font-body antialiased selection:bg-cream selection:text-ink">
   <a href="#main" class="skip-link">${c.skip}</a>
   <div id="progress" aria-hidden="true"></div>
-
+${promoBar ? `  ${promoBar}\n` : ''}
   <!-- ======================================================== STICKY CTA (after the hero button) -->
   <div id="stickyCta"
        class="fixed bottom-0 inset-x-0 z-50 translate-y-full transition-transform duration-300
@@ -676,8 +689,12 @@ ${CSS}
           </ul>
           <p class="mt-5 pt-4 border-t border-line flex items-center justify-between gap-4 text-muted"><span>${c.final.totalValue}</span><span class="font-semibold">${config.price.symbol}${c.final.stack.reduce((sum, s) => sum + config.valueStack[s.value], 0)}</span></p>
           <div class="mt-4 pt-6 border-t border-line text-center">
-            <p class="text-muted uppercase tracking-widest text-xs">${c.final.today}</p>
-            <p class="font-display text-7xl text-cream leading-none mt-1">{price}</p>
+${promo
+  ? `            ${NY_MARK}
+            <p class="text-muted uppercase tracking-widest text-xs">${c.promo.today}</p>
+            <p class="mt-1 flex items-baseline justify-center gap-3 leading-none"><s class="font-display text-3xl text-muted"><span class="sr-only">${c.promo.srRegular} </span>{regular}</s><span class="font-display text-7xl text-cream"><span class="sr-only">${c.promo.srNow} </span>{price}</span></p>`
+  : `            <p class="text-muted uppercase tracking-widest text-xs">${c.final.today}</p>
+            <p class="font-display text-7xl text-cream leading-none mt-1">{price}</p>`}
             <div class="mt-5">${cta('pricing', BTN_BLOCK)}</div>
             <p class="mt-2 text-xs text-muted">${c.ctaNote}</p>
             ${urgency()}

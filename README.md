@@ -42,11 +42,22 @@ overwrites them. Edit `src/` and rebuild.
    `assets/og-image-es.jpeg` (screenshot at 1200x630, see "Social share images"). Then bump the
    `?v=` on `meta.ogImage` in the copy file so scrapers and caches fetch the new one.
 
-## Proof line ("56+ already have the system · 0 refunds")
+## Proof line ("56+ already have the system")
 
 `config.proof`. Real numbers only, copied from Hotmart by hand: `buyers` is total sales,
 `refunds` is total refunds, `asOf` is the date you copied them. The build warns when `asOf`
-is more than 30 days old. Set `enabled: false` to hide the line.
+is more than 30 days old. Set `enabled: false` to hide the line. Since 2026-12-10 the line no
+longer shows the refund count (there has been a refund); `refunds` is kept only as a record.
+
+## New Year price (NY-PRICE-2027, until 2027-01-31)
+
+`config.promo`: while `enabled`, every `{price}` on the pages in `langs` (now only `"en"`)
+shows `promo.amount` ($7), "Everything you get" shows the regular `price.amount` struck through
+next to it, a thin strip at the top says "New Year price: $7 (regular $12) · until January 31",
+and the meta descriptions end in "until Jan 31". No countdown. Every spot is marked
+`NY-PRICE-2027` in the source and in the generated HTML. The build refuses an `endsAt` in the past.
+To end it: change the price back in Hotmart, set `promo.enabled` to `false`, `node build.mjs`.
+To add the Spanish page: change the Spanish product in Hotmart, then add `"es"` to `langs`.
 
 ## Add evidence (a customer result)
 

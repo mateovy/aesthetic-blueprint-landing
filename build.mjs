@@ -105,6 +105,15 @@ function shape(o, p = '') {
     if (isNaN(end)) fail('config.urgency.endsAt must be a real date (ISO, e.g. 2026-11-30T23:59:00-05:00)');
     else if (end < Date.now()) fail('config.urgency.endsAt is in the past. Turn urgency off: fake deadlines are not allowed.');
   }
+  // NY-PRICE-2027: revertir o quitar después del 2027-01-31
+  const pr = config.promo;
+  if (pr && pr.enabled) {
+    const end = Date.parse(pr.endsAt);
+    if (isNaN(end)) fail('config.promo.endsAt must be a real date (ISO, e.g. 2027-01-31T23:59:59-05:00)');
+    else if (end < Date.now()) fail('config.promo.endsAt is in the past. Set promo.enabled to false (and change the price back in Hotmart).');
+    if (!(Number.isFinite(pr.amount) && pr.amount > 0 && pr.amount < config.price.amount)) fail('config.promo.amount must be a positive number below price.amount');
+    if (!Array.isArray(pr.langs) || !pr.langs.every((l) => ['en', 'es'].includes(l))) fail('config.promo.langs must list "en" and/or "es"');
+  }
   for (const [k, v] of Object.entries(config.valueStack)) if (!k.startsWith('_') && !(Number.isFinite(v) && v > 0)) fail(`config.valueStack.${k} must be a positive number`);
   if (!['story', 'results'].includes(config.authorPhotos.placement)) fail('config.authorPhotos.placement must be "story" or "results"');
 }
@@ -246,12 +255,25 @@ for (const e of evidence) {
 }
 
 // ------------------------------------------------------------------ render
-const fill = (html, c) => html
-  .replaceAll('{price}', `${config.price.symbol}${config.price.amount}`)
+// NY-PRICE-2027: revertir o quitar después del 2027-01-31
+// promoOn(lang): the New Year price applies to that page. {price} becomes the promo amount; in
+// the <body> each one also carries the NY-PRICE-2027 marker comment (not in <head>, where the
+// price sits inside meta attributes). {regular} is always price.amount.
+const NY_MARK = '<!-- NY-PRICE-2027: revertir o quitar después del 2027-01-31 -->';
+const promoOn = (lang) => !!(config.promo && config.promo.enabled && config.promo.langs.includes(lang));
+const fill = (html, c) => {
+  const regular = `${config.price.symbol}${config.price.amount}`;
+  const price = promoOn(c.lang) ? `${config.price.symbol}${config.promo.amount}` : regular;
+  const cut = html.indexOf('</head>');
+  const head = html.slice(0, cut).replaceAll('{price}', price);
+  const body = html.slice(cut).replaceAll('{price}', promoOn(c.lang) ? `${NY_MARK}${price}` : price);
+  return (head + body)
+  .replaceAll('{regular}', regular)
   .replaceAll('{bump}', `${config.price.symbol}${config.bump.amount}`)
   .replaceAll('{pages}', String(config.pages[c.lang]))
   .replaceAll('{product}', c.product)
   .replaceAll('{bumpName}', c.bumpName);
+};
 
 const pages = [
   { c: en, out: 'index.html' },
@@ -280,7 +302,7 @@ for (const p of pages) p.html = fill(render({ c: p.c, config, evidence, refs, cr
 
 // ------------------------------------------------------------------ validate the output
 for (const p of pages) {
-  const left = p.html.match(/\{(price|bump|pages|buyers|refunds|product|bumpName|date)\}/g);
+  const left = p.html.match(/\{(price|regular|bump|pages|buyers|refunds|product|bumpName|date)\}/g);
   if (left) fail(`${p.out}: placeholder(s) left in the page: ${[...new Set(left)].join(', ')}`);
   const links = [...p.html.matchAll(/href="([^"]*go\/blueprint\/[^"]*)"/g)].map((m) => m[1]);
   const ctas = links.filter((h) => h.includes('?'));
@@ -341,4 +363,4 @@ tailwind(null, r('assets/styles.css'));
 console.log(`wrote assets/styles.css  (${(fs.statSync(r('assets/styles.css')).size / 1024).toFixed(1)} KB)`);
 console.log(`\nEvidence on the page: ${evidence.map((e) => `${e.id} (${e.type})`).join(', ') || 'none'}`);
 console.log(`Proof line: ${config.proof.enabled ? `${config.proof.buyers} buyers, ${config.proof.refunds} refunds (as of ${config.proof.asOf})` : 'off'}`);
-console.log(`Tiers: ${config.tiers.enabled ? 'ON' : 'off'} · Urgency: ${config.urgency.enabled ? 'ON' : 'off'} · Price: ${config.price.symbol}${config.price.amount}`);
+console.log(`Tiers: ${config.tiers.enabled ? 'ON' : 'off'} · Urgency: ${config.urgency.enabled ? 'ON' : 'off'} · Price: ${config.price.symbol}${config.price.amount}${config.promo && config.promo.enabled ? ` · NY-PRICE-2027 promo ON: ${config.price.symbol}${config.promo.amount} on ${config.promo.langs.join('+')} until ${config.promo.endsAt}` : ''}`);

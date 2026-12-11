@@ -18,9 +18,10 @@ export default {
 
   meta: {
     title: 'Fix Skinny-Fat in the Right Order | The Aesthetic Physique Blueprint',
-    description: 'Lean out to a base first, then build muscle without getting fat again. The phase system for skinny-fat guys, with your first 30 days mapped out. {price}.',
+    // NY-PRICE-2027: {promoUntil} is promo.metaUntil while config.promo is on for this page, '' otherwise.
+    description: 'Lean out to a base first, then build muscle without getting fat again. The phase system for skinny-fat guys, with your first 30 days mapped out. {price}{promoUntil}.',
     ogTitle: 'The Aesthetic Physique Blueprint',
-    ogDescription: 'Fix skinny-fat in the right order: lean out first, then build without getting fat again. {price}.',
+    ogDescription: 'Fix skinny-fat in the right order: lean out first, then build without getting fat again. {price}{promoUntil}.',
     ogImage: 'https://aesthetic-engineer.com/assets/og-image.jpeg?v=2',
     ogLocale: 'en_US',
     ogLocaleAlt: 'es_LA',
@@ -79,7 +80,17 @@ export default {
     },
   },
 
-  proof: '{buyers}+ already have the system · {refunds}&nbsp;refunds',
+  proof: '{buyers}+ already have the system',
+
+  // NY-PRICE-2027: revertir o quitar después del 2027-01-31. Only shown while config.promo is on
+  // for this page. {price} is the promo price, {regular} is price.amount.
+  promo: {
+    bar: ['New Year price: {price} (regular {regular})', 'until January 31'],
+    today: 'New Year price · until Jan 31',
+    metaUntil: ' until Jan 31',
+    srRegular: 'Regular price:',
+    srNow: 'New Year price:',
+  },
 
   hero: {
     badge: 'Science-backed · Natural · No fluff',
