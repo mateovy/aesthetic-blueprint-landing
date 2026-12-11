@@ -22,7 +22,8 @@ export default {
     description: 'Lean out to a base first, then build muscle without getting fat again. The phase system for skinny-fat guys, with your first 30 days mapped out. {price}{promoUntil}.',
     ogTitle: 'The Aesthetic Physique Blueprint',
     ogDescription: 'Fix skinny-fat in the right order: lean out first, then build without getting fat again. {price}{promoUntil}.',
-    ogImage: 'https://aesthetic-engineer.com/assets/og-image.jpeg?v=2',
+    // NY-PRICE-2027: v=3 is the $7 share image. After 2027-01-31 re-export it at $12 and bump to v=4.
+    ogImage: 'https://aesthetic-engineer.com/assets/og-image.jpeg?v=3',
     ogLocale: 'en_US',
     ogLocaleAlt: 'es_LA',
     canonical: 'https://aesthetic-engineer.com/',
