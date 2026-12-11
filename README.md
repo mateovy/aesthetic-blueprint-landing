@@ -51,13 +51,14 @@ longer shows the refund count (there has been a refund); `refunds` is kept only 
 
 ## New Year price (NY-PRICE-2027, until 2027-01-31)
 
-`config.promo`: while `enabled`, every `{price}` on the pages in `langs` (now only `"en"`)
+`config.promo`: while `enabled`, every `{price}` on the pages in `langs` (`"en"` and, since 2026-12-11, `"es"`)
 shows `promo.amount` ($7), "Everything you get" shows the regular `price.amount` struck through
 next to it, a thin strip at the top says "New Year price: $7 (regular $12) · until January 31",
 and the meta descriptions end in "until Jan 31". No countdown. Every spot is marked
 `NY-PRICE-2027` in the source and in the generated HTML. The build refuses an `endsAt` in the past.
 To end it: change the price back in Hotmart, set `promo.enabled` to `false`, `node build.mjs`.
-To add the Spanish page: change the Spanish product in Hotmart, then add `"es"` to `langs`.
+Spanish strip: "Precio de Año Nuevo: $7 (normal $12) · hasta el 31 de enero". Both Hotmart
+products (EN and ES) have to go back to $12 when it ends.
 
 ## Add evidence (a customer result)
 

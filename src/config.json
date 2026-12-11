@@ -8,9 +8,9 @@
   },
 
   "promo": {
-    "_note": "NY-PRICE-2027: revertir o quitar después del 2027-01-31. New Year price, a REAL Hotmart price change (EN product B106265452I charges $7). While enabled, {price} shows `amount` on the languages listed in `langs` and the regular price.amount is shown struck through in 'Everything you get', plus the strip at the top. To revert: set enabled to false (or delete this block), change Hotmart back, and run node build.mjs. The build refuses an endsAt in the past.",
+    "_note": "NY-PRICE-2027: revertir o quitar después del 2027-01-31. New Year price, a REAL Hotmart price change (EN product B106265452I and ES product D108044264H both charge $7). While enabled, {price} shows `amount` on the languages listed in `langs` and the regular price.amount is shown struck through in 'Everything you get', plus the strip at the top. To revert: set enabled to false (or delete this block), change Hotmart back, and run node build.mjs. The build refuses an endsAt in the past.",
     "enabled": true,
-    "langs": ["en"],
+    "langs": ["en", "es"],
     "amount": 7,
     "endsAt": "2027-01-31T23:59:59-05:00"
   },
