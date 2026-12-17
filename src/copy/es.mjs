@@ -21,7 +21,8 @@ export default {
     description: 'Primero baja la grasa hasta una base, luego gana músculo sin volver a engordar. El sistema de fases para el skinny fat, con tus primeros 30 días ya trazados. {price}{promoUntil}.',
     ogTitle: 'El Manual del Físico de Dios Griego',
     ogDescription: 'Sal del skinny fat en el orden correcto: primero defines, luego construyes sin volver a engordar. {price}{promoUntil}.',
-    ogImage: 'https://aesthetic-engineer.com/assets/og-image-es.jpeg?v=3',
+    // NY-PRICE-2027: v=4 is the $7 share image. After 2027-01-31 re-export it at $12 and bump to v=5.
+    ogImage: 'https://aesthetic-engineer.com/assets/og-image-es.jpeg?v=4',
     ogLocale: 'es_LA',
     ogLocaleAlt: 'en_US',
     canonical: 'https://aesthetic-engineer.com/es/',
